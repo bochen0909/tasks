@@ -55,6 +55,11 @@ class CryptoUtils {
     }
 }
 
+// Global function definitions for browser compatibility
+const hashPassword = CryptoUtils.hashPassword.bind(CryptoUtils);
+const verifyPassword = CryptoUtils.verifyPassword.bind(CryptoUtils);
+const generateId = CryptoUtils.generateId.bind(CryptoUtils);
+
 // Export for Node.js compatibility
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = CryptoUtils;
