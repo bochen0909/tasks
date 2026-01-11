@@ -6,7 +6,7 @@ Implementation of a client-side task management web application using vanilla Ja
 
 ## Tasks
 
-- [ ] 1. Set up project structure and authentication
+- [x] 1. Set up project structure and authentication
   - Create HTML structure with login and main app sections
   - Set up CSS framework and basic styling
   - Implement authentication controller and view

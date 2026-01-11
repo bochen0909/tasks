@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="login-section" class="login-container">
+        <div class="login-form">
+            <h1>Task Manager</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit">Login</button>
+                <div id="login-error" class="error-message" style="display: none;"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application Section -->
+    <div id="main-app" class="main-container" style="display: none;">
+        <header class="app-header">
+            <h1>Task Manager</h1>
+            <button id="logout-btn" class="logout-btn">Logout</button>
+        </header>
+        
+        <main class="app-main">
+            <!-- Categories Section -->
+            <section id="categories-section" class="categories-container">
+                <h2>Categories</h2>
+                <div id="categories-list"></div>
+                <div class="add-category">
+                    <input type="text" id="new-category-input" placeholder="New category name">
+                    <button id="add-category-btn">Add Category</button>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks-section" class="tasks-container">
+                <h2>Tasks</h2>
+                <div id="tasks-list"></div>
+            </section>
+
+            <!-- Summary Section -->
+            <section id="summary-section" class="summary-container">
+                <h2>Progress Summary</h2>
+                <div id="summary-content"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils/crypto.js"></script>
+    <script src="js/models/Category.js"></script>
+    <script src="js/models/Task.js"></script>
+    <script src="js/services/StorageService.js"></script>
+    <script src="js/services/DailyResetService.js"></script>
+    <script src="js/views/AuthView.js"></script>
+    <script src="js/views/CategoryView.js"></script>
+    <script src="js/views/TaskView.js"></script>
+    <script src="js/views/SummaryView.js"></script>
+    <script src="js/controllers/AuthController.js"></script>
+    <script src="js/controllers/CategoryController.js"></script>
+    <script src="js/controllers/TaskController.js"></script>
+    <script src="js/controllers/AppController.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
