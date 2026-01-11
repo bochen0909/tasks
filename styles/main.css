@@ -1258,3 +1258,555 @@ button:focus {
         min-height: 44px;
     }
 }
+/* Export/Import View Styles */
+.export-import-view {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.export-import-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+}
+
+.export-import-section h3 {
+    color: var(--dark-color);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5rem;
+}
+
+.export-import-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.export-section,
+.import-section {
+    text-align: center;
+    padding: 1.5rem;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+.export-section:hover,
+.import-section:hover {
+    border-color: var(--primary-color);
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.export-btn,
+.import-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--border-radius);
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 1rem;
+    min-width: 160px;
+    justify-content: center;
+}
+
+.export-btn {
+    background: var(--primary-color);
+    color: white;
+}
+
+.export-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.import-btn {
+    background: var(--success-color);
+    color: white;
+}
+
+.import-btn:hover {
+    background: var(--success-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-icon {
+    font-size: 1.2rem;
+}
+
+.help-text {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* Progress Indicator */
+.progress-container {
+    background: var(--light-color);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-light);
+    margin-bottom: 1rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border-light);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+.progress-text {
+    text-align: center;
+    color: var(--dark-color);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* Status Messages */
+.status-message {
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: center;
+    margin-bottom: 1rem;
+    white-space: pre-line;
+}
+
+.status-message.success {
+    background: rgba(40, 167, 69, 0.1);
+    color: var(--success-color);
+    border: 1px solid var(--success-color);
+}
+
+.status-message.error {
+    background: rgba(231, 76, 60, 0.1);
+    color: var(--danger-color);
+    border: 1px solid var(--danger-color);
+}
+
+.status-message.info {
+    background: rgba(25, 118, 210, 0.1);
+    color: var(--info-color);
+    border: 1px solid var(--info-color);
+}
+
+/* Confirmation Dialog */
+.confirmation-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.dialog-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.dialog-content {
+    position: relative;
+    background: white;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: dialogSlideIn 0.3s ease-out;
+}
+
+@keyframes dialogSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.dialog-content h4 {
+    color: var(--dark-color);
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0;
+    padding: 1.5rem 1.5rem 0;
+    text-align: center;
+}
+
+.dialog-body {
+    padding: 1.5rem;
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 1rem;
+    padding: 0 1.5rem 1.5rem;
+    justify-content: center;
+}
+
+.dialog-actions button {
+    min-width: 120px;
+    padding: 0.75rem 1.5rem;
+}
+
+/* Import Preview */
+.import-preview {
+    margin-bottom: 1.5rem;
+}
+
+.preview-error {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid var(--danger-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+}
+
+.preview-error h5 {
+    color: var(--danger-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.error-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.error-list li {
+    color: var(--danger-color);
+    font-size: 0.875rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(231, 76, 60, 0.2);
+}
+
+.error-list li:last-child {
+    border-bottom: none;
+}
+
+.preview-success {
+    background: rgba(40, 167, 69, 0.05);
+    border: 1px solid var(--success-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+}
+
+.preview-success h5 {
+    color: var(--success-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.preview-metadata {
+    background: var(--light-color);
+    padding: 0.75rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.preview-metadata p {
+    margin: 0.25rem 0;
+    color: var(--dark-color);
+}
+
+.preview-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: white;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-light);
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0.25rem;
+}
+
+.preview-categories h6 {
+    color: var(--dark-color);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.category-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: var(--light-color);
+    border-radius: var(--border-radius);
+    padding: 0.75rem;
+}
+
+.category-list li {
+    color: var(--dark-color);
+    font-size: 0.875rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.category-list li:last-child {
+    border-bottom: none;
+}
+
+/* Import Options */
+.import-options {
+    margin-top: 1.5rem;
+}
+
+.radio-option {
+    display: block;
+    padding: 1rem;
+    border: 2px solid var(--border-light);
+    border-radius: var(--border-radius);
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: var(--transition);
+    background: white;
+}
+
+.radio-option:hover {
+    border-color: var(--primary-color);
+    background: rgba(102, 126, 234, 0.05);
+}
+
+.radio-option input[type="radio"] {
+    margin-right: 0.75rem;
+    transform: scale(1.2);
+}
+
+.radio-option input[type="radio"]:checked + .radio-label {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.radio-option:has(input[type="radio"]:checked) {
+    border-color: var(--primary-color);
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.radio-label {
+    font-weight: 500;
+    color: var(--dark-color);
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.radio-help {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.3;
+    display: block;
+    margin-left: 1.5rem;
+}
+
+/* Responsive Design for Export/Import */
+@media (max-width: 768px) {
+    .export-import-container {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .export-import-controls {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .export-section,
+    .import-section {
+        padding: 1rem;
+    }
+    
+    .export-btn,
+    .import-btn {
+        width: 100%;
+        min-width: auto;
+        padding: 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .dialog-content {
+        margin: 1rem;
+        max-height: calc(100vh - 2rem);
+    }
+    
+    .dialog-content h4 {
+        font-size: 1.2rem;
+        padding: 1rem 1rem 0;
+    }
+    
+    .dialog-body {
+        padding: 1rem;
+    }
+    
+    .dialog-actions {
+        padding: 0 1rem 1rem;
+        flex-direction: column;
+    }
+    
+    .dialog-actions button {
+        width: 100%;
+        min-width: auto;
+        min-height: 44px;
+    }
+    
+    .preview-stats {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .stat-item {
+        padding: 0.5rem;
+        background: var(--light-color);
+        border-radius: var(--border-radius);
+    }
+    
+    .radio-option {
+        padding: 0.75rem;
+    }
+    
+    .radio-help {
+        margin-left: 1.25rem;
+    }
+    
+    .progress-container {
+        padding: 1rem;
+    }
+    
+    .status-message {
+        font-size: 0.85rem;
+        padding: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .export-import-section h3 {
+        font-size: 1.1rem;
+    }
+    
+    .export-btn,
+    .import-btn {
+        font-size: 0.85rem;
+        padding: 0.875rem;
+    }
+    
+    .btn-icon {
+        font-size: 1rem;
+    }
+    
+    .help-text {
+        font-size: 0.8rem;
+    }
+    
+    .stat-number {
+        font-size: 1.25rem;
+    }
+    
+    .stat-label {
+        font-size: 0.7rem;
+    }
+    
+    .dialog-content h4 {
+        font-size: 1.1rem;
+    }
+    
+    .preview-success h5 {
+        font-size: 1rem;
+    }
+}
+
+/* Disabled state for controls */
+.export-btn:disabled,
+.import-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.export-btn:disabled:hover,
+.import-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Loading animation for progress */
+.progress-fill.loading {
+    background: linear-gradient(90deg, 
+        var(--primary-color) 0%, 
+        var(--secondary-color) 50%, 
+        var(--primary-color) 100%);
+    background-size: 200% 100%;
+    animation: progressLoading 2s linear infinite;
+}
+
+@keyframes progressLoading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}

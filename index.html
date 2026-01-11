@@ -29,6 +29,7 @@
             <nav class="app-nav">
                 <button id="view-tasks-btn" class="nav-btn active">Tasks</button>
                 <button id="view-history-btn" class="nav-btn">History</button>
+                <button id="view-export-import-btn" class="nav-btn">Backup</button>
                 <button id="change-password-btn" class="nav-btn">Change Password</button>
             </nav>
             <button id="logout-btn" class="logout-btn">Logout</button>
@@ -58,6 +59,11 @@
                     <h2>Progress Summary</h2>
                     <div id="summary-content"></div>
                 </section>
+            </div>
+
+            <!-- Export/Import View -->
+            <div id="export-import-view" class="export-import-view" style="display: none;">
+                <!-- Export/Import UI will be dynamically created by ExportImportView -->
             </div>
 
             <!-- Password Change View -->
@@ -95,16 +101,21 @@
     <script src="js/models/Task.js"></script>
     <script src="js/models/TaskHistory.js"></script>
     <script src="js/services/StorageService.js"></script>
+    <script src="js/services/ExportService.js"></script>
+    <script src="js/services/ImportService.js"></script>
+    <script src="js/services/DataValidationService.js"></script>
     <script src="js/services/DailyResetService.js"></script>
     <script src="js/views/AuthView.js"></script>
     <script src="js/views/CategoryView.js"></script>
     <script src="js/views/TaskView.js"></script>
     <script src="js/views/SummaryView.js"></script>
     <script src="js/views/HistoryView.js"></script>
+    <script src="js/views/ExportImportView.js"></script>
     <script src="js/controllers/AuthController.js"></script>
     <script src="js/controllers/CategoryController.js"></script>
     <script src="js/controllers/TaskController.js"></script>
     <script src="js/controllers/HistoryController.js"></script>
+    <script src="js/controllers/ExportImportController.js"></script>
     <script src="js/controllers/AppController.js"></script>
     <script src="js/app.js"></script>
 </body>

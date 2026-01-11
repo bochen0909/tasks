@@ -15,10 +15,11 @@ class AppController {
         this.categoryController = null;
         this.taskController = null;
         this.historyController = null;
+        this.exportImportController = null;
         this.summaryView = null;
         
         // Current view state
-        this.currentView = 'tasks'; // 'tasks', 'history', or 'password-change'
+        this.currentView = 'tasks'; // 'tasks', 'history', 'export-import', or 'password-change'
         
         // Bind events
         this.bindEvents();
@@ -64,12 +65,27 @@ class AppController {
             }
         });
 
+        // Handle data import events
+        document.addEventListener('data:imported', () => {
+            if (this.isInitialized) {
+                this.handleDataImported();
+            }
+        });
+
+        document.addEventListener('app:refresh', (e) => {
+            if (this.isInitialized && e.detail?.reason === 'data-import') {
+                this.handleDataImported();
+            }
+        });
+
         // Navigation events
         document.addEventListener('click', (e) => {
             if (e.target.id === 'view-tasks-btn') {
                 this.showTasksView();
             } else if (e.target.id === 'view-history-btn') {
                 this.showHistoryView();
+            } else if (e.target.id === 'view-export-import-btn') {
+                this.showExportImportView();
             } else if (e.target.id === 'change-password-btn') {
                 this.showPasswordChangeView();
             }
@@ -172,6 +188,7 @@ class AppController {
         this.categoryController = new CategoryController();
         this.taskController = new TaskController();
         this.historyController = new HistoryController();
+        this.exportImportController = new ExportImportController(this.storageService);
         this.summaryView = new SummaryView();
         
         // Set up cross-controller communication
@@ -269,21 +286,29 @@ class AppController {
         // Update navigation buttons
         const tasksBtn = document.getElementById('view-tasks-btn');
         const historyBtn = document.getElementById('view-history-btn');
+        const exportImportBtn = document.getElementById('view-export-import-btn');
         const passwordBtn = document.getElementById('change-password-btn');
         
-        if (tasksBtn && historyBtn && passwordBtn) {
+        if (tasksBtn && historyBtn && exportImportBtn && passwordBtn) {
             tasksBtn.classList.add('active');
             historyBtn.classList.remove('active');
+            exportImportBtn.classList.remove('active');
             passwordBtn.classList.remove('active');
         }
         
         // Show tasks container, hide others
         const tasksContainer = document.getElementById('tasks-container');
+        const exportImportView = document.getElementById('export-import-view');
+        
         if (tasksContainer) {
             tasksContainer.style.display = 'block';
         }
+        if (exportImportView) {
+            exportImportView.style.display = 'none';
+        }
         
         this.historyController.hide();
+        this.exportImportController.hide();
         this.authController.authView.hidePasswordChange();
         this.refreshAllComponents();
     }
@@ -299,21 +324,66 @@ class AppController {
         // Update navigation buttons
         const tasksBtn = document.getElementById('view-tasks-btn');
         const historyBtn = document.getElementById('view-history-btn');
+        const exportImportBtn = document.getElementById('view-export-import-btn');
         const passwordBtn = document.getElementById('change-password-btn');
         
-        if (tasksBtn && historyBtn && passwordBtn) {
+        if (tasksBtn && historyBtn && exportImportBtn && passwordBtn) {
             tasksBtn.classList.remove('active');
             historyBtn.classList.add('active');
+            exportImportBtn.classList.remove('active');
             passwordBtn.classList.remove('active');
         }
         
         // Hide tasks container, show history
         const tasksContainer = document.getElementById('tasks-container');
+        const exportImportView = document.getElementById('export-import-view');
+        
         if (tasksContainer) {
             tasksContainer.style.display = 'none';
         }
+        if (exportImportView) {
+            exportImportView.style.display = 'none';
+        }
         
         this.historyController.show();
+        this.exportImportController.hide();
+        this.authController.authView.hidePasswordChange();
+    }
+
+    /**
+     * Show the export/import view
+     */
+    showExportImportView() {
+        if (!this.isInitialized) return;
+        
+        this.currentView = 'export-import';
+        
+        // Update navigation buttons
+        const tasksBtn = document.getElementById('view-tasks-btn');
+        const historyBtn = document.getElementById('view-history-btn');
+        const exportImportBtn = document.getElementById('view-export-import-btn');
+        const passwordBtn = document.getElementById('change-password-btn');
+        
+        if (tasksBtn && historyBtn && exportImportBtn && passwordBtn) {
+            tasksBtn.classList.remove('active');
+            historyBtn.classList.remove('active');
+            exportImportBtn.classList.add('active');
+            passwordBtn.classList.remove('active');
+        }
+        
+        // Hide other views, show export/import
+        const tasksContainer = document.getElementById('tasks-container');
+        const exportImportView = document.getElementById('export-import-view');
+        
+        if (tasksContainer) {
+            tasksContainer.style.display = 'none';
+        }
+        if (exportImportView) {
+            exportImportView.style.display = 'block';
+        }
+        
+        this.historyController.hide();
+        this.exportImportController.show();
         this.authController.authView.hidePasswordChange();
     }
 
@@ -328,21 +398,29 @@ class AppController {
         // Update navigation buttons
         const tasksBtn = document.getElementById('view-tasks-btn');
         const historyBtn = document.getElementById('view-history-btn');
+        const exportImportBtn = document.getElementById('view-export-import-btn');
         const passwordBtn = document.getElementById('change-password-btn');
         
-        if (tasksBtn && historyBtn && passwordBtn) {
+        if (tasksBtn && historyBtn && exportImportBtn && passwordBtn) {
             tasksBtn.classList.remove('active');
             historyBtn.classList.remove('active');
+            exportImportBtn.classList.remove('active');
             passwordBtn.classList.add('active');
         }
         
         // Hide other views
         const tasksContainer = document.getElementById('tasks-container');
+        const exportImportView = document.getElementById('export-import-view');
+        
         if (tasksContainer) {
             tasksContainer.style.display = 'none';
         }
+        if (exportImportView) {
+            exportImportView.style.display = 'none';
+        }
         
         this.historyController.hide();
+        this.exportImportController.hide();
         this.authController.showPasswordChange();
     }
 
@@ -360,6 +438,7 @@ class AppController {
             this.categoryController = null;
             this.taskController = null;
             this.historyController = null;
+            this.exportImportController = null;
             this.summaryView = null;
             
             console.log('Logout handled successfully');
@@ -409,6 +488,31 @@ class AppController {
             this.refreshAllComponents();
         } catch (error) {
             console.error('Error handling window focus:', error);
+        }
+    }
+
+    /**
+     * Handle data imported event
+     */
+    handleDataImported() {
+        try {
+            console.log('Data imported, refreshing application...');
+            
+            // Perform data integrity validation after import
+            this.validateDataIntegrity();
+            
+            // Refresh all components to show imported data
+            this.refreshAllComponents();
+            
+            // Check if daily reset is needed after import
+            const resetPerformed = this.dailyResetService.checkAndPerformDailyReset();
+            if (resetPerformed) {
+                console.log('Daily reset performed after data import');
+                this.refreshAllComponents();
+            }
+            
+        } catch (error) {
+            console.error('Error handling data import:', error);
         }
     }
 
