@@ -336,6 +336,18 @@ button:active {
 }
 
 /* Summary Styles */
+.summary-section {
+    margin-bottom: 1.5rem;
+}
+
+.summary-section h3 {
+    color: #667eea;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 0.25rem;
+}
+
 .summary-stat {
     display: flex;
     justify-content: space-between;
@@ -354,6 +366,106 @@ button:active {
 .stat-value {
     color: #667eea;
     font-weight: 600;
+}
+
+.stat-value.streak-active {
+    color: #28a745;
+}
+
+.stat-value.status-complete {
+    color: #28a745;
+}
+
+.stat-value.status-incomplete {
+    color: #ffc107;
+}
+
+.progress-overview,
+.streak-info {
+    background: #f8f9fa;
+    padding: 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+}
+
+.category-stats {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.category-stat-item {
+    background: #f8f9fa;
+    padding: 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid #667eea;
+}
+
+.category-stat-item:last-child {
+    margin-bottom: 0;
+}
+
+.category-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.category-stat-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.category-stat-percentage {
+    font-weight: 600;
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.category-stat-details {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.stat-detail {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.stat-detail-label {
+    color: #666;
+}
+
+.stat-detail-value {
+    font-weight: 500;
+    color: #333;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.no-categories {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 4px;
 }
 
 /* Responsive Design */

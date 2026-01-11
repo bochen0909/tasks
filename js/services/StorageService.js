@@ -6,7 +6,8 @@ class StorageService {
         this.STORAGE_KEYS = {
             CATEGORIES: 'taskmanager_categories',
             TASKS: 'taskmanager_tasks',
-            APP_STATE: 'taskmanager_app_state'
+            APP_STATE: 'taskmanager_app_state',
+            COMPLETION_HISTORY: 'taskmanager_completion_history'
         };
         
         this.initializeStorage();
@@ -34,6 +35,11 @@ class StorageService {
                     isAuthenticated: false,
                     settings: {}
                 });
+            }
+
+            // Initialize completion history if not exists
+            if (!localStorage.getItem(this.STORAGE_KEYS.COMPLETION_HISTORY)) {
+                this.saveCompletionHistory({});
             }
         } catch (error) {
             console.error('Failed to initialize storage:', error);
@@ -134,6 +140,34 @@ class StorageService {
     }
 
     /**
+     * Save completion history to localStorage
+     * @param {Object} completionHistory - Completion history object
+     */
+    saveCompletionHistory(completionHistory) {
+        try {
+            localStorage.setItem(this.STORAGE_KEYS.COMPLETION_HISTORY, JSON.stringify(completionHistory));
+        } catch (error) {
+            console.error('Failed to save completion history:', error);
+            this.handleStorageError(error);
+        }
+    }
+
+    /**
+     * Load completion history from localStorage
+     * @returns {Object} - Completion history object
+     */
+    getCompletionHistory() {
+        try {
+            const data = localStorage.getItem(this.STORAGE_KEYS.COMPLETION_HISTORY);
+            return data ? JSON.parse(data) : {};
+        } catch (error) {
+            console.error('Failed to load completion history:', error);
+            this.handleStorageError(error);
+            return {};
+        }
+    }
+
+    /**
      * Clear all stored data
      */
     clearAllData() {
@@ -141,6 +175,7 @@ class StorageService {
             localStorage.removeItem(this.STORAGE_KEYS.CATEGORIES);
             localStorage.removeItem(this.STORAGE_KEYS.TASKS);
             localStorage.removeItem(this.STORAGE_KEYS.APP_STATE);
+            localStorage.removeItem(this.STORAGE_KEYS.COMPLETION_HISTORY);
             this.initializeStorage();
         } catch (error) {
             console.error('Failed to clear data:', error);
@@ -192,12 +227,14 @@ class StorageService {
             const categories = localStorage.getItem(this.STORAGE_KEYS.CATEGORIES) || '';
             const tasks = localStorage.getItem(this.STORAGE_KEYS.TASKS) || '';
             const appState = localStorage.getItem(this.STORAGE_KEYS.APP_STATE) || '';
+            const completionHistory = localStorage.getItem(this.STORAGE_KEYS.COMPLETION_HISTORY) || '';
             
             return {
                 categoriesSize: new Blob([categories]).size,
                 tasksSize: new Blob([tasks]).size,
                 appStateSize: new Blob([appState]).size,
-                totalSize: new Blob([categories + tasks + appState]).size,
+                completionHistorySize: new Blob([completionHistory]).size,
+                totalSize: new Blob([categories + tasks + appState + completionHistory]).size,
                 isAvailable: this.isStorageAvailable()
             };
         } catch (error) {
@@ -206,6 +243,7 @@ class StorageService {
                 categoriesSize: 0,
                 tasksSize: 0,
                 appStateSize: 0,
+                completionHistorySize: 0,
                 totalSize: 0,
                 isAvailable: false
             };
