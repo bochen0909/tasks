@@ -13,7 +13,7 @@ Implementation of a client-side task management web application using vanilla Ja
   - Create password hashing utility
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5_
 
-- [ ]* 1.1 Write property tests for authentication
+- [x] 1.1 Write property tests for authentication
   - **Property 22: Authentication Required**
   - **Property 23: Correct Password Access**
   - **Property 24: Incorrect Password Rejection**
@@ -27,7 +27,7 @@ Implementation of a client-side task management web application using vanilla Ja
     - Add localStorage integration for categories
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-  - [ ]* 2.2 Write property tests for Category model
+  - [x] 2.2 Write property tests for Category model
     - **Property 1: Category Creation and Retrieval**
     - **Property 2: Category Deletion**
     - **Property 3: Cascading Task Deletion**
