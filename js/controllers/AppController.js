@@ -18,7 +18,7 @@ class AppController {
         this.summaryView = null;
         
         // Current view state
-        this.currentView = 'tasks'; // 'tasks' or 'history'
+        this.currentView = 'tasks'; // 'tasks', 'history', or 'password-change'
         
         // Bind events
         this.bindEvents();
@@ -38,6 +38,11 @@ class AppController {
 
         document.addEventListener('auth:logout-complete', () => {
             this.handleLogout();
+        });
+
+        // Handle return to tasks from password change
+        document.addEventListener('auth:returnToTasks', () => {
+            this.showTasksView();
         });
 
         // Handle browser refresh/reload
@@ -65,6 +70,8 @@ class AppController {
                 this.showTasksView();
             } else if (e.target.id === 'view-history-btn') {
                 this.showHistoryView();
+            } else if (e.target.id === 'change-password-btn') {
+                this.showPasswordChangeView();
             }
         });
     }
@@ -222,6 +229,7 @@ class AppController {
             } else if (this.currentView === 'history') {
                 this.historyController.refresh();
             }
+            // Password change view doesn't need refreshing as it's form-based
         } catch (error) {
             console.error('Error refreshing components:', error);
         }
@@ -261,19 +269,22 @@ class AppController {
         // Update navigation buttons
         const tasksBtn = document.getElementById('view-tasks-btn');
         const historyBtn = document.getElementById('view-history-btn');
+        const passwordBtn = document.getElementById('change-password-btn');
         
-        if (tasksBtn && historyBtn) {
+        if (tasksBtn && historyBtn && passwordBtn) {
             tasksBtn.classList.add('active');
             historyBtn.classList.remove('active');
+            passwordBtn.classList.remove('active');
         }
         
-        // Show tasks container, hide history
+        // Show tasks container, hide others
         const tasksContainer = document.getElementById('tasks-container');
         if (tasksContainer) {
             tasksContainer.style.display = 'block';
         }
         
         this.historyController.hide();
+        this.authController.authView.hidePasswordChange();
         this.refreshAllComponents();
     }
 
@@ -288,10 +299,12 @@ class AppController {
         // Update navigation buttons
         const tasksBtn = document.getElementById('view-tasks-btn');
         const historyBtn = document.getElementById('view-history-btn');
+        const passwordBtn = document.getElementById('change-password-btn');
         
-        if (tasksBtn && historyBtn) {
+        if (tasksBtn && historyBtn && passwordBtn) {
             tasksBtn.classList.remove('active');
             historyBtn.classList.add('active');
+            passwordBtn.classList.remove('active');
         }
         
         // Hide tasks container, show history
@@ -301,6 +314,36 @@ class AppController {
         }
         
         this.historyController.show();
+        this.authController.authView.hidePasswordChange();
+    }
+
+    /**
+     * Show the password change view
+     */
+    showPasswordChangeView() {
+        if (!this.isInitialized) return;
+        
+        this.currentView = 'password-change';
+        
+        // Update navigation buttons
+        const tasksBtn = document.getElementById('view-tasks-btn');
+        const historyBtn = document.getElementById('view-history-btn');
+        const passwordBtn = document.getElementById('change-password-btn');
+        
+        if (tasksBtn && historyBtn && passwordBtn) {
+            tasksBtn.classList.remove('active');
+            historyBtn.classList.remove('active');
+            passwordBtn.classList.add('active');
+        }
+        
+        // Hide other views
+        const tasksContainer = document.getElementById('tasks-container');
+        if (tasksContainer) {
+            tasksContainer.style.display = 'none';
+        }
+        
+        this.historyController.hide();
+        this.authController.showPasswordChange();
     }
 
     /**

@@ -174,6 +174,47 @@ Implementation of a client-side task management web application using vanilla Ja
 - [x] 9. Final checkpoint - Complete application with history
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 10. Implement password change functionality
+  - [x] 10.1 Add password change interface to Auth View
+    - Create password change form with current and new password fields
+    - Add form validation and error display
+    - Add confirmation message display
+    - _Requirements: 10.1, 10.5_
+
+  - [x] 10.2 Write property tests for password change UI
+    - **Property 39: Password Change Confirmation**
+    - **Validates: Requirements 10.5**
+
+  - [x] 10.3 Extend Auth Controller with password change logic
+    - Add current password validation method
+    - Implement password update functionality
+    - Add error handling for incorrect current passwords
+    - Add input validation for new passwords
+    - _Requirements: 10.2, 10.3, 10.4, 10.6, 10.7_
+
+  - [x] 10.4 Write property tests for password change logic
+    - **Property 36: Current Password Validation**
+    - **Property 37: Incorrect Password Rejection**
+    - **Property 38: Password Update Success**
+    - **Property 40: New Password Validation**
+    - **Property 41: Password Change Persistence**
+    - **Validates: Requirements 10.2, 10.3, 10.4, 10.6, 10.7**
+
+  - [x] 10.5 Integrate password change with main application
+    - Add navigation to password change interface
+    - Update app routing to include password change
+    - Connect password change form to controller methods
+    - _Requirements: 10.1_
+
+  - [x] 10.6 Write integration tests for password change feature
+    - Test complete password change workflow
+    - Test password change persistence across app restarts
+    - Test error handling and validation flows
+    - _Requirements: End-to-end password change functionality_
+
+- [x] 11. Final checkpoint - Complete application with password change
+  - Ensure all tests pass, ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for faster MVP

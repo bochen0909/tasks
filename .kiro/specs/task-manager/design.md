@@ -64,12 +64,15 @@ The architecture supports offline-first functionality with immediate local persi
 - Renders login screen with password input
 - Displays authentication errors
 - Handles login form submission
+- Renders password change interface for authenticated users
+- Displays password change confirmation and error messages
 
 ### Controllers
 
 **Auth Controller**
 - Manages user authentication and session state
 - Handles login/logout functionality
+- Manages password change operations with current password validation
 - Protects access to main application features
 
 **App Controller**
@@ -347,3 +350,27 @@ The testing strategy ensures both concrete functionality validation through unit
 ### Property 35: History Data Persistence
 *For any* task completion history, the historical data should persist across browser sessions
 **Validates: Requirements 8.8**
+
+### Property 36: Current Password Validation
+*For any* password change attempt, the system should validate the current password before allowing any changes
+**Validates: Requirements 10.2**
+
+### Property 37: Incorrect Password Rejection
+*For any* incorrect current password during password change, the system should display an error message and prevent the change
+**Validates: Requirements 10.3**
+
+### Property 38: Password Update Success
+*For any* correct current password and valid new password, the system should update the stored password hash
+**Validates: Requirements 10.4**
+
+### Property 39: Password Change Confirmation
+*For any* successful password change, the system should display a confirmation message
+**Validates: Requirements 10.5**
+
+### Property 40: New Password Validation
+*For any* empty or whitespace-only new password, the system should reject the password change
+**Validates: Requirements 10.6**
+
+### Property 41: Password Change Persistence
+*For any* successful password change, the new password hash should be immediately persisted to storage
+**Validates: Requirements 10.7**

@@ -26,6 +26,16 @@ class AuthController {
             this.handleLogout();
         });
 
+        // Listen for password change attempts
+        document.addEventListener('auth:changePassword', (e) => {
+            this.handlePasswordChange(e.detail.currentPassword, e.detail.newPassword);
+        });
+
+        // Listen for cancel password change requests
+        document.addEventListener('auth:cancelPasswordChange', () => {
+            this.handleCancelPasswordChange();
+        });
+
         // Listen for browser session events
         window.addEventListener('beforeunload', () => {
             this.handleSessionEnd();
@@ -195,24 +205,161 @@ class AuthController {
     }
 
     /**
-     * Change password (for future use)
+     * Validate current password
+     * @param {string} currentPassword - The password to validate
+     * @returns {boolean} - True if current password is correct
+     */
+    validateCurrentPassword(currentPassword) {
+        if (!currentPassword || typeof currentPassword !== 'string') {
+            return false;
+        }
+
+        const appState = this.storageService.getAppState();
+        const storedHash = appState.settings?.passwordHash;
+
+        if (!storedHash) {
+            return false;
+        }
+
+        return CryptoUtils.verifyPassword(currentPassword, storedHash);
+    }
+
+    /**
+     * Validate new password
+     * @param {string} newPassword - The new password to validate
+     * @returns {object} - Validation result with isValid boolean and error message
+     */
+    validateNewPassword(newPassword) {
+        if (!newPassword || typeof newPassword !== 'string') {
+            return {
+                isValid: false,
+                error: 'New password is required'
+            };
+        }
+
+        // Check if password is empty or only whitespace
+        if (newPassword.trim().length === 0) {
+            return {
+                isValid: false,
+                error: 'New password cannot be empty or contain only whitespace'
+            };
+        }
+
+        return {
+            isValid: true,
+            error: null
+        };
+    }
+
+    /**
+     * Update password with validation and error handling
+     * @param {string} currentPassword - Current password
+     * @param {string} newPassword - New password
+     * @returns {object} - Result object with success boolean and message
+     */
+    updatePassword(currentPassword, newPassword) {
+        // Validate current password
+        if (!this.validateCurrentPassword(currentPassword)) {
+            return {
+                success: false,
+                error: 'Current password is incorrect'
+            };
+        }
+
+        // Validate new password
+        const newPasswordValidation = this.validateNewPassword(newPassword);
+        if (!newPasswordValidation.isValid) {
+            return {
+                success: false,
+                error: newPasswordValidation.error
+            };
+        }
+
+        try {
+            // Update password hash
+            const newHash = CryptoUtils.hashPassword(newPassword);
+            const appState = this.storageService.getAppState();
+            
+            if (!appState.settings) {
+                appState.settings = {};
+            }
+            
+            appState.settings.passwordHash = newHash;
+            this.storageService.saveAppState(appState);
+
+            return {
+                success: true,
+                message: 'Password changed successfully'
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: 'Failed to update password. Please try again.'
+            };
+        }
+    }
+
+    /**
+     * Handle password change request
+     * @param {string} currentPassword - Current password
+     * @param {string} newPassword - New password
+     */
+    handlePasswordChange(currentPassword, newPassword) {
+        // Ensure user is authenticated
+        if (!this.requireAuth()) {
+            return;
+        }
+
+        const result = this.updatePassword(currentPassword, newPassword);
+
+        if (result.success) {
+            // Show success message
+            this.authView.showPasswordChangeSuccess(result.message);
+            
+            // Clear form after successful change
+            setTimeout(() => {
+                this.authView.clearPasswordChangeForm();
+                // Return to tasks view after successful password change
+                const event = new CustomEvent('auth:returnToTasks');
+                document.dispatchEvent(event);
+            }, 2000); // Wait 2 seconds to show success message
+        } else {
+            // Show error message
+            this.authView.showPasswordChangeError(result.error);
+        }
+    }
+
+    /**
+     * Handle cancel password change request
+     */
+    handleCancelPasswordChange() {
+        this.authView.hidePasswordChange();
+        
+        // Dispatch event to return to tasks view
+        const event = new CustomEvent('auth:returnToTasks');
+        document.dispatchEvent(event);
+    }
+
+    /**
+     * Show password change interface
+     */
+    showPasswordChange() {
+        if (!this.requireAuth()) {
+            return;
+        }
+        
+        this.authView.showPasswordChange();
+    }
+
+    /**
+     * Change password (legacy method for backward compatibility)
      * @param {string} currentPassword - Current password
      * @param {string} newPassword - New password
      * @returns {boolean} - True if password changed successfully
      */
     changePassword(currentPassword, newPassword) {
-        const appState = this.storageService.getAppState();
-        const storedHash = appState.settings?.passwordHash;
-
-        if (!CryptoUtils.verifyPassword(currentPassword, storedHash)) {
-            return false;
-        }
-
-        const newHash = CryptoUtils.hashPassword(newPassword);
-        appState.settings.passwordHash = newHash;
-        this.storageService.saveAppState(appState);
-        
-        return true;
+        const result = this.updatePassword(currentPassword, newPassword);
+        return result.success;
     }
 }
 

@@ -95,6 +95,20 @@ A web application for managing tasks across different categories, supporting bot
 4. THE Task_Manager SHALL remember the authentication state during the browser session
 5. THE Task_Manager SHALL automatically log out the user when the browser session ends
 
+### Requirement 10: Password Management
+
+**User Story:** As the application owner, I want to change my password, so that I can maintain security and update my credentials when needed.
+
+#### Acceptance Criteria
+
+1. WHEN an authenticated user accesses the password change interface, THE Task_Manager SHALL display a password change form
+2. WHEN a user enters their current password and a new password, THE Task_Manager SHALL validate the current password before allowing the change
+3. WHEN the current password is incorrect, THE Task_Manager SHALL display an error message and prevent the password change
+4. WHEN the current password is correct and a new password is provided, THE Task_Manager SHALL update the stored password hash
+5. WHEN the password is successfully changed, THE Task_Manager SHALL display a confirmation message
+6. THE Task_Manager SHALL require the new password to be non-empty
+7. THE Task_Manager SHALL persist the new password hash to storage immediately upon successful change
+
 ### Requirement 8: Task Execution History
 
 **User Story:** As a user, I want to view the history of my task completions, so that I can track my productivity patterns and see when I completed specific tasks over time.

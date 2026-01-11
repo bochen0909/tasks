@@ -29,6 +29,7 @@
             <nav class="app-nav">
                 <button id="view-tasks-btn" class="nav-btn active">Tasks</button>
                 <button id="view-history-btn" class="nav-btn">History</button>
+                <button id="change-password-btn" class="nav-btn">Change Password</button>
             </nav>
             <button id="logout-btn" class="logout-btn">Logout</button>
         </header>
@@ -57,6 +58,33 @@
                     <h2>Progress Summary</h2>
                     <div id="summary-content"></div>
                 </section>
+            </div>
+
+            <!-- Password Change View -->
+            <div id="password-change-container" class="password-change-view" style="display: none;">
+                <div class="password-change-form">
+                    <h2>Change Password</h2>
+                    <form id="password-change-form">
+                        <div class="form-group">
+                            <label for="current-password">Current Password:</label>
+                            <input type="password" id="current-password" name="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-password">New Password:</label>
+                            <input type="password" id="new-password" name="new-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-password">Confirm New Password:</label>
+                            <input type="password" id="confirm-password" name="confirm-password" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Change Password</button>
+                            <button type="button" id="cancel-password-change" class="btn-secondary">Cancel</button>
+                        </div>
+                        <div id="password-change-error" class="error-message" style="display: none;"></div>
+                        <div id="password-change-success" class="success-message" style="display: none;"></div>
+                    </form>
+                </div>
             </div>
         </main>
     </div>
