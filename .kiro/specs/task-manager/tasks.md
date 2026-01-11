@@ -21,8 +21,8 @@ Implementation of a client-side task management web application using vanilla Ja
   - **Property 26: Automatic Session Logout**
   - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5**
 
-- [ ] 2. Implement core data models and storage
-  - [ ] 2.1 Create Category model with CRUD operations
+- [x] 2. Implement core data models and storage
+  - [x] 2.1 Create Category model with CRUD operations
     - Implement Category class with validation
     - Add localStorage integration for categories
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
@@ -33,7 +33,7 @@ Implementation of a client-side task management web application using vanilla Ja
     - **Property 3: Cascading Task Deletion**
     - **Validates: Requirements 1.1, 1.2, 1.3, 1.4**
 
-  - [ ] 2.3 Create Task model with CRUD operations
+  - [x] 2.3 Create Task model with CRUD operations
     - Implement Task class with daily/temporary types
     - Add task-category association logic
     - Implement task status toggle functionality
