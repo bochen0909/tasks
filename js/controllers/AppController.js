@@ -1,7 +1,382 @@
 /**
- * App Controller - Placeholder for task 7
- * Will be implemented in task 7.3
+ * App Controller - Main application coordinator
+ * Manages authentication flow, component integration, and application state
  */
 class AppController {
-    // Implementation will be added in task 7.3
+    constructor(storageService) {
+        this.storageService = storageService;
+        this.isInitialized = false;
+        
+        // Initialize services
+        this.dailyResetService = new DailyResetService(storageService);
+        
+        // Initialize controllers
+        this.authController = new AuthController(storageService);
+        this.categoryController = null;
+        this.taskController = null;
+        this.summaryView = null;
+        
+        // Bind events
+        this.bindEvents();
+        
+        // Initialize the application
+        this.initialize();
+    }
+
+    /**
+     * Bind application-wide event listeners
+     */
+    bindEvents() {
+        // Authentication events
+        document.addEventListener('auth:success', () => {
+            this.handleAuthenticationSuccess();
+        });
+
+        document.addEventListener('auth:logout-complete', () => {
+            this.handleLogout();
+        });
+
+        // Handle browser refresh/reload
+        window.addEventListener('beforeunload', () => {
+            this.handleBeforeUnload();
+        });
+
+        // Handle visibility changes (tab switching, minimizing)
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && this.isInitialized) {
+                this.handleVisibilityChange();
+            }
+        });
+
+        // Handle window focus (returning to the app)
+        window.addEventListener('focus', () => {
+            if (this.isInitialized) {
+                this.handleWindowFocus();
+            }
+        });
+    }
+
+    /**
+     * Initialize the application
+     */
+    initialize() {
+        try {
+            console.log('Initializing Task Manager application...');
+            
+            // Check for daily reset on startup
+            this.performStartupChecks();
+            
+            // The auth controller will handle showing login or main app
+            console.log('Task Manager application initialized successfully');
+            
+        } catch (error) {
+            console.error('Failed to initialize application:', error);
+            this.showApplicationError('Failed to initialize the application. Please refresh the page.');
+        }
+    }
+
+    /**
+     * Perform startup checks (daily reset, data integrity, etc.)
+     */
+    performStartupChecks() {
+        try {
+            // Check and perform daily reset if needed
+            const resetPerformed = this.dailyResetService.checkAndPerformDailyReset();
+            
+            if (resetPerformed) {
+                console.log('Daily reset performed on startup');
+            }
+            
+            // Validate data integrity
+            this.validateDataIntegrity();
+            
+        } catch (error) {
+            console.error('Error during startup checks:', error);
+        }
+    }
+
+    /**
+     * Validate data integrity and fix common issues
+     */
+    validateDataIntegrity() {
+        try {
+            // Check for orphaned tasks (tasks without valid categories)
+            const categories = Category.getAll();
+            const tasks = Task.getAll();
+            const categoryIds = new Set(categories.map(cat => cat.id));
+            
+            let orphanedTasks = 0;
+            tasks.forEach(task => {
+                if (!categoryIds.has(task.categoryId)) {
+                    console.warn(`Found orphaned task: ${task.id} (category: ${task.categoryId})`);
+                    Task.deleteById(task.id);
+                    orphanedTasks++;
+                }
+            });
+            
+            if (orphanedTasks > 0) {
+                console.log(`Cleaned up ${orphanedTasks} orphaned tasks`);
+            }
+            
+        } catch (error) {
+            console.error('Error validating data integrity:', error);
+        }
+    }
+
+    /**
+     * Handle successful authentication
+     */
+    handleAuthenticationSuccess() {
+        try {
+            console.log('Authentication successful, initializing main application...');
+            
+            // Initialize main application controllers
+            this.initializeMainApplication();
+            
+            // Mark as initialized
+            this.isInitialized = true;
+            
+            console.log('Main application initialized successfully');
+            
+        } catch (error) {
+            console.error('Error initializing main application:', error);
+            this.showApplicationError('Failed to initialize the main application.');
+        }
+    }
+
+    /**
+     * Initialize the main application components
+     */
+    initializeMainApplication() {
+        // Initialize controllers
+        this.categoryController = new CategoryController();
+        this.taskController = new TaskController();
+        this.summaryView = new SummaryView();
+        
+        // Set up cross-controller communication
+        this.setupControllerCallbacks();
+        
+        // Initial render of all components
+        this.refreshAllComponents();
+        
+        // Set up periodic refresh for time-sensitive data
+        this.setupPeriodicRefresh();
+    }
+
+    /**
+     * Set up callbacks between controllers for data synchronization
+     */
+    setupControllerCallbacks() {
+        // When categories change, update tasks and summary
+        this.categoryController.setCategoryChangeCallback(() => {
+            this.taskController.refresh();
+            this.summaryView.refresh();
+        });
+        
+        // When tasks change, update summary and category stats
+        this.taskController.setTaskChangeCallback(() => {
+            this.summaryView.refresh();
+            this.categoryController.refresh(); // Updates task counts in categories
+        });
+    }
+
+    /**
+     * Refresh all application components
+     */
+    refreshAllComponents() {
+        if (!this.isInitialized) return;
+        
+        try {
+            this.categoryController.refresh();
+            this.taskController.refresh();
+            this.summaryView.refresh();
+        } catch (error) {
+            console.error('Error refreshing components:', error);
+        }
+    }
+
+    /**
+     * Set up periodic refresh for time-sensitive data
+     */
+    setupPeriodicRefresh() {
+        // Check for daily reset every 5 minutes
+        setInterval(() => {
+            if (this.isInitialized && this.authController.isUserAuthenticated()) {
+                const resetPerformed = this.dailyResetService.checkAndPerformDailyReset();
+                if (resetPerformed) {
+                    console.log('Daily reset performed during periodic check');
+                    this.refreshAllComponents();
+                }
+            }
+        }, 5 * 60 * 1000); // 5 minutes
+        
+        // Refresh summary every minute to keep streak info current
+        setInterval(() => {
+            if (this.isInitialized && this.authController.isUserAuthenticated()) {
+                this.summaryView.refresh();
+            }
+        }, 60 * 1000); // 1 minute
+    }
+
+    /**
+     * Handle logout
+     */
+    handleLogout() {
+        try {
+            console.log('Handling logout...');
+            
+            // Clear initialized state
+            this.isInitialized = false;
+            
+            // Clear controller references
+            this.categoryController = null;
+            this.taskController = null;
+            this.summaryView = null;
+            
+            console.log('Logout handled successfully');
+            
+        } catch (error) {
+            console.error('Error during logout:', error);
+        }
+    }
+
+    /**
+     * Handle before unload (browser close/refresh)
+     */
+    handleBeforeUnload() {
+        try {
+            // Ensure all data is saved
+            if (this.isInitialized) {
+                // Force save any pending changes
+                this.storageService.forceSave();
+            }
+        } catch (error) {
+            console.error('Error during before unload:', error);
+        }
+    }
+
+    /**
+     * Handle visibility change (tab switching)
+     */
+    handleVisibilityChange() {
+        try {
+            // Check for daily reset when returning to the tab
+            const resetPerformed = this.dailyResetService.checkAndPerformDailyReset();
+            if (resetPerformed) {
+                console.log('Daily reset performed on visibility change');
+                this.refreshAllComponents();
+            }
+        } catch (error) {
+            console.error('Error handling visibility change:', error);
+        }
+    }
+
+    /**
+     * Handle window focus (returning to the app)
+     */
+    handleWindowFocus() {
+        try {
+            // Refresh components when returning to the app
+            this.refreshAllComponents();
+        } catch (error) {
+            console.error('Error handling window focus:', error);
+        }
+    }
+
+    /**
+     * Show application error to user
+     * @param {string} message - Error message to display
+     */
+    showApplicationError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--danger-color, #e74c3c);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: var(--border-radius-lg, 8px);
+            box-shadow: var(--shadow-lg, 0 4px 6px rgba(0, 0, 0, 0.1));
+            z-index: 9999;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        `;
+        errorDiv.innerHTML = `
+            <h3 style="margin-bottom: 1rem;">Application Error</h3>
+            <p style="margin-bottom: 1rem;">${message}</p>
+            <button onclick="window.location.reload()" style="
+                background: white;
+                color: var(--danger-color, #e74c3c);
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: var(--border-radius, 4px);
+                cursor: pointer;
+                font-weight: 500;
+            ">Refresh Page</button>
+        `;
+        document.body.appendChild(errorDiv);
+        
+        // Auto-remove after 10 seconds
+        setTimeout(() => {
+            if (errorDiv.parentNode) {
+                errorDiv.parentNode.removeChild(errorDiv);
+            }
+        }, 10000);
+    }
+
+    /**
+     * Get application status
+     * @returns {Object} - Application status information
+     */
+    getStatus() {
+        return {
+            isInitialized: this.isInitialized,
+            isAuthenticated: this.authController.isUserAuthenticated(),
+            lastResetDate: this.dailyResetService.getLastResetDate(),
+            daysSinceLastReset: this.dailyResetService.getDaysSinceLastReset(),
+            storageAvailable: this.storageService.isStorageAvailable()
+        };
+    }
+
+    /**
+     * Force refresh all components (for debugging/admin use)
+     */
+    forceRefresh() {
+        if (this.isInitialized) {
+            this.refreshAllComponents();
+            console.log('Forced refresh of all components');
+        }
+    }
+
+    /**
+     * Force daily reset (for debugging/admin use)
+     */
+    forceDailyReset() {
+        if (this.isInitialized) {
+            const resetCount = this.dailyResetService.forceReset();
+            this.refreshAllComponents();
+            console.log(`Forced daily reset completed. Reset ${resetCount} tasks.`);
+            return resetCount;
+        }
+        return 0;
+    }
+
+    /**
+     * Get comprehensive application data (for debugging/export)
+     */
+    getApplicationData() {
+        if (!this.isInitialized) {
+            return null;
+        }
+        
+        return {
+            categories: Category.getAll(),
+            tasks: Task.getAll(),
+            summary: this.summaryView.getSummaryData(),
+            status: this.getStatus()
+        };
+    }
 }

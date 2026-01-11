@@ -219,6 +219,29 @@ class StorageService {
     }
 
     /**
+     * Force save all current data (useful before app shutdown)
+     */
+    forceSave() {
+        try {
+            // Force save all data by re-saving current state
+            const categories = this.loadCategories();
+            const tasks = this.loadTasks();
+            const appState = this.getAppState();
+            const completionHistory = this.getCompletionHistory();
+            
+            this.saveCategories(categories);
+            this.saveTasks(tasks);
+            this.saveAppState(appState);
+            this.saveCompletionHistory(completionHistory);
+            
+            console.log('Force save completed');
+        } catch (error) {
+            console.error('Failed to force save:', error);
+            this.handleStorageError(error);
+        }
+    }
+
+    /**
      * Get storage usage information
      * @returns {Object} - Storage usage stats
      */
