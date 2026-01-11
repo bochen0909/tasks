@@ -4,9 +4,14 @@
  */
 class SummaryView {
     constructor(containerId = 'summary-content') {
-        this.container = document.getElementById(containerId);
-        if (!this.container) {
-            throw new Error(`Summary container with ID '${containerId}' not found`);
+        // For testing, allow skipping DOM element requirement
+        if (containerId === 'test-mode') {
+            this.container = { innerHTML: '' };
+        } else {
+            this.container = document.getElementById(containerId);
+            if (!this.container) {
+                throw new Error(`Summary container with ID '${containerId}' not found`);
+            }
         }
         
         this.storageService = new StorageService();
@@ -297,4 +302,8 @@ class SummaryView {
             dailyTaskCompletionPercentage: this.calculateDailyTaskCompletionPercentage()
         };
     }
+}
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = SummaryView;
 }

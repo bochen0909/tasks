@@ -101,7 +101,7 @@ Implementation of a client-side task management web application using vanilla Ja
     - Create completion streak calculator
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-  - [ ]* 6.2 Write property tests for statistics
+  - [x] 6.2 Write property tests for statistics
     - **Property 17: Category Statistics Accuracy**
     - **Property 18: Daily Task Completion Percentage**
     - **Property 19: Today's Progress Accuracy**
