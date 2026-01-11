@@ -73,14 +73,14 @@ Implementation of a client-side task management web application using vanilla Ja
 - [x] 4. Checkpoint - Core functionality complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement user interface components
-  - [ ] 5.1 Create Category view and controller
+- [x] 5. Implement user interface components
+  - [x] 5.1 Create Category view and controller
     - Build category list display
     - Add category creation/editing forms
     - Implement category deletion with confirmation
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 8.1, 8.2_
 
-  - [ ] 5.2 Create Task view and controller
+  - [x] 5.2 Create Task view and controller
     - Build task list display grouped by category
     - Add task creation forms for daily/temporary types
     - Implement task editing and deletion
