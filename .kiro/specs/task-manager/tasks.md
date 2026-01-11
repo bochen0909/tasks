@@ -87,7 +87,7 @@ Implementation of a client-side task management web application using vanilla Ja
     - Add visual distinction between task types
     - _Requirements: 2.1, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 8.2, 8.3_
 
-  - [ ]* 5.3 Write property tests for UI components
+  - [x] 5.3 Write property tests for UI components
     - **Property 9: Task Type Visual Distinction**
     - **Property 11: Task Status Visual Feedback**
     - **Property 21: Task Grouping by Category**
