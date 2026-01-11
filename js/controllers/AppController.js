@@ -380,3 +380,8 @@ class AppController {
         };
     }
 }
+
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = AppController;
+}

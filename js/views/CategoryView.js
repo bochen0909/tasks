@@ -223,3 +223,8 @@ class CategoryView {
         console.log('Delete category:', categoryId);
     }
 }
+
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = CategoryView;
+}

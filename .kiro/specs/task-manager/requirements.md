@@ -95,7 +95,22 @@ A web application for managing tasks across different categories, supporting bot
 4. THE Task_Manager SHALL remember the authentication state during the browser session
 5. THE Task_Manager SHALL automatically log out the user when the browser session ends
 
-### Requirement 8: User Interface
+### Requirement 8: Task Execution History
+
+**User Story:** As a user, I want to view the history of my task completions, so that I can track my productivity patterns and see when I completed specific tasks over time.
+
+#### Acceptance Criteria
+
+1. WHEN a task is marked as completed, THE Task_Manager SHALL record the completion timestamp
+2. WHEN a task is marked as uncompleted, THE Task_Manager SHALL record the status change timestamp
+3. THE Task_Manager SHALL provide a history view showing all task completion events
+4. THE Task_Manager SHALL display completion history with task name, category, and timestamp
+5. THE Task_Manager SHALL allow filtering history by date range
+6. THE Task_Manager SHALL allow filtering history by category
+7. THE Task_Manager SHALL show completion patterns for daily tasks over multiple days
+8. THE Task_Manager SHALL persist all historical data across browser sessions
+
+### Requirement 9: User Interface
 
 **User Story:** As a user, I want an intuitive web interface, so that I can easily manage my tasks without confusion.
 
@@ -106,3 +121,4 @@ A web application for managing tasks across different categories, supporting bot
 3. THE Task_Manager SHALL provide clear visual distinction between daily and temporary tasks
 4. THE Task_Manager SHALL provide intuitive controls for adding, editing, and deleting items
 5. THE Task_Manager SHALL be responsive and work on different screen sizes
+6. THE Task_Manager SHALL provide easy navigation to the task execution history view

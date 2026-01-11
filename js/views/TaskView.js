@@ -291,3 +291,8 @@ class TaskView {
         console.log('Delete task:', taskId);
     }
 }
+
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TaskView;
+}

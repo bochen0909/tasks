@@ -187,3 +187,8 @@ class CategoryController {
         this.onCategoryChange = callback;
     }
 }
+
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = CategoryController;
+}

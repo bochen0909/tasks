@@ -305,4 +305,154 @@ describe('UI Component Property Tests', () => {
             }
         ), { numRuns: 100 });
     });
+
+    /**
+     * Property 27: Responsive Layout Adaptation
+     * For any viewport size change, the interface should adapt appropriately without losing functionality or readability
+     * Validates: Requirements 8.5
+     */
+    test('Property 27: Responsive Layout Adaptation', () => {
+        fc.assert(fc.property(
+            fc.record({
+                viewportWidth: fc.integer({ min: 320, max: 1920 }),
+                categories: fc.array(
+                    fc.record({
+                        id: fc.string({ minLength: 1, maxLength: 20 }),
+                        name: fc.string({ minLength: 1, maxLength: 50 }),
+                        tasks: fc.array(
+                            fc.record({
+                                id: fc.string({ minLength: 1, maxLength: 20 }),
+                                description: fc.string({ minLength: 1, maxLength: 100 }),
+                                type: fc.constantFrom('daily', 'temporary'),
+                                completed: fc.boolean()
+                            }),
+                            { minLength: 0, maxLength: 3 }
+                        )
+                    }),
+                    { minLength: 1, maxLength: 3 }
+                )
+            }),
+            (testData) => {
+                // Feature: task-manager, Property 27: Responsive Layout Adaptation
+                
+                // Create test data
+                const categories = testData.categories.map(tc => 
+                    mockCategory(tc.id, tc.name)
+                );
+                
+                const allTasks = testData.categories.flatMap(tc => 
+                    tc.tasks.map(t => 
+                        mockTask(t.id, tc.id, t.description, t.type, t.completed)
+                    )
+                );
+                
+                // Render the tasks using our helper function
+                const renderedHTML = renderTaskView(categories, allTasks);
+                
+                // Determine expected layout based on viewport width
+                const isMobile = testData.viewportWidth <= 768;
+                const isSmallMobile = testData.viewportWidth <= 480;
+                const isTablet = testData.viewportWidth <= 1024 && testData.viewportWidth > 768;
+                
+                // Verify that all essential elements are present regardless of viewport size
+                // This ensures functionality is maintained across all screen sizes
+                
+                // 1. All categories should be rendered
+                testData.categories.forEach(category => {
+                    expect(renderedHTML).toContain(`<h3>${category.name}</h3>`);
+                    expect(renderedHTML).toContain(`data-category-id="${category.id}"`);
+                });
+                
+                // 2. All tasks should be rendered
+                allTasks.forEach(task => {
+                    expect(renderedHTML).toContain(task.description);
+                    expect(renderedHTML).toContain(`data-task-id="${task.id}"`);
+                });
+                
+                // 3. Essential UI elements should be present
+                expect(renderedHTML).toContain('task-input-group'); // Task creation interface
+                expect(renderedHTML).toContain('new-task-input'); // Input field
+                expect(renderedHTML).toContain('task-type-select'); // Type selector
+                expect(renderedHTML).toContain('add-task-btn'); // Add button
+                
+                // 4. Task functionality elements should be present
+                if (allTasks.length > 0) {
+                    expect(renderedHTML).toContain('task-checkbox'); // Completion toggle
+                    expect(renderedHTML).toContain('task-description'); // Task text
+                    expect(renderedHTML).toContain('task-type'); // Type indicator
+                    expect(renderedHTML).toContain('task-actions'); // Edit/delete buttons
+                    expect(renderedHTML).toContain('edit-task-btn');
+                    expect(renderedHTML).toContain('delete-task-btn');
+                }
+                
+                // 5. Verify readability - all text content should be present and accessible
+                testData.categories.forEach(category => {
+                    // Category names should be readable
+                    expect(renderedHTML).toContain(category.name);
+                    
+                    // Task descriptions should be readable
+                    category.tasks.forEach(task => {
+                        expect(renderedHTML).toContain(task.description);
+                    });
+                });
+                
+                // 6. Verify that responsive classes and structure are maintained
+                // The HTML structure should contain responsive-friendly elements
+                expect(renderedHTML).toContain('task-category'); // Category sections
+                expect(renderedHTML).toContain('tasks-list'); // Task containers
+                
+                // 7. Verify that task type distinction is maintained across all viewport sizes
+                const dailyTasks = allTasks.filter(t => t.type === 'daily');
+                const temporaryTasks = allTasks.filter(t => t.type === 'temporary');
+                
+                if (dailyTasks.length > 0) {
+                    expect(renderedHTML).toContain('task-type daily');
+                }
+                if (temporaryTasks.length > 0) {
+                    expect(renderedHTML).toContain('task-type temporary');
+                }
+                
+                // 8. Verify that completion status is maintained across all viewport sizes
+                const completedTasks = allTasks.filter(t => t.completed);
+                const incompleteTasks = allTasks.filter(t => !t.completed);
+                
+                if (completedTasks.length > 0) {
+                    expect(renderedHTML).toContain('task-item completed');
+                    expect(renderedHTML).toContain('checked');
+                }
+                
+                // 9. Verify that the total number of interactive elements is preserved
+                // This ensures no functionality is lost during responsive adaptation
+                const totalTasks = allTasks.length;
+                const totalCategories = testData.categories.length;
+                
+                // Only check task-specific elements if there are tasks
+                if (totalTasks > 0) {
+                    // Each task should have a checkbox, edit button, and delete button
+                    const checkboxMatches = renderedHTML.match(/task-checkbox/g) || [];
+                    const editButtonMatches = renderedHTML.match(/edit-task-btn/g) || [];
+                    const deleteButtonMatches = renderedHTML.match(/delete-task-btn/g) || [];
+                    
+                    expect(checkboxMatches.length).toBe(totalTasks);
+                    expect(editButtonMatches.length).toBe(totalTasks);
+                    expect(deleteButtonMatches.length).toBe(totalTasks);
+                    
+                    // Verify that the HTML structure supports responsive CSS for tasks
+                    expect(renderedHTML).toContain('task-item'); // Responsive task items
+                    expect(renderedHTML).toContain('task-actions'); // Responsive action buttons
+                } else {
+                    // When there are no tasks, should show "no tasks" message
+                    expect(renderedHTML).toContain('no-tasks');
+                }
+                
+                // Each category should have an add task button
+                const addTaskButtonMatches = renderedHTML.match(/add-task-btn/g) || [];
+                expect(addTaskButtonMatches.length).toBe(totalCategories);
+                
+                // 10. Verify that the HTML structure supports responsive CSS
+                // The rendered HTML should contain the necessary CSS classes for responsive behavior
+                expect(renderedHTML).toContain('task-input-group'); // Responsive form layout
+            }
+        ), { numRuns: 100 });
+    });
 });

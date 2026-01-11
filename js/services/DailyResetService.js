@@ -135,3 +135,8 @@ class DailyResetService {
         }
     }
 }
+
+// Export for Node.js/Jest testing
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = DailyResetService;
+}

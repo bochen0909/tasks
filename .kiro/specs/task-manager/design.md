@@ -25,8 +25,13 @@ The architecture supports offline-first functionality with immediate local persi
 
 **Task Model**
 - Properties: `id`, `categoryId`, `description`, `type` (daily/temporary), `completed`, `createdAt`, `completedAt`
-- Methods: `create()`, `update()`, `delete()`, `toggle()`, `getByCategory()`
+- Methods: `create()`, `update()`, `delete()`, `toggle()`, `getByCategory()`, `getHistory()`
 - Handles task operations and status management
+
+**Task History Model**
+- Properties: `id`, `taskId`, `categoryId`, `taskDescription`, `action` (completed/uncompleted), `timestamp`
+- Methods: `create()`, `getByDateRange()`, `getByCategory()`, `getByTask()`, `getAll()`
+- Manages historical records of task status changes
 
 **Daily Task Reset Service**
 - Automatically resets daily task completion status at day boundaries
@@ -48,6 +53,12 @@ The architecture supports offline-first functionality with immediate local persi
 - Displays progress statistics and completion percentages
 - Shows daily task completion streaks
 - Provides overview of today's progress
+
+**History View**
+- Renders chronological list of task completion events
+- Provides date range and category filtering controls
+- Displays completion patterns and trends for daily tasks
+- Shows detailed timestamps and task context for each event
 
 **Auth View**
 - Renders login screen with password input
@@ -76,6 +87,13 @@ The architecture supports offline-first functionality with immediate local persi
 - Manages task-related user interactions
 - Coordinates between Task Model and Task View
 - Handles task CRUD operations and status toggling
+- Records task completion history events
+
+**History Controller**
+- Manages history view interactions
+- Coordinates between Task History Model and History View
+- Handles filtering and date range selection
+- Provides historical data analysis and presentation
 
 ## Data Models
 
@@ -111,6 +129,23 @@ The architecture supports offline-first functionality with immediate local persi
 }
 ```
 
+**Task History Collection**
+```javascript
+{
+  taskHistory: [
+    {
+      id: "uuid",
+      taskId: "uuid",
+      categoryId: "uuid",
+      taskDescription: "string",
+      categoryName: "string",
+      action: "completed" | "uncompleted",
+      timestamp: "ISO date string"
+    }
+  ]
+}
+```
+
 **Application State**
 ```javascript
 {
@@ -128,8 +163,10 @@ The architecture supports offline-first functionality with immediate local persi
 - Category names must be non-empty and unique
 - Task descriptions must be non-empty strings
 - Task types must be either "daily" or "temporary"
+- Task history actions must be either "completed" or "uncompleted"
 - All IDs must be valid UUIDs
 - Dates must be valid ISO date strings
+- History timestamps must be chronologically consistent
 
 ## Error Handling
 
@@ -277,4 +314,36 @@ The testing strategy ensures both concrete functionality validation through unit
 
 ### Property 27: Responsive Layout Adaptation
 *For any* viewport size change, the interface should adapt appropriately without losing functionality or readability
+**Validates: Requirements 9.5**
+
+### Property 28: Task Completion History Recording
+*For any* task status change to completed, a history record should be created with the correct timestamp and task information
+**Validates: Requirements 8.1**
+
+### Property 29: Task Uncompleted History Recording
+*For any* task status change to uncompleted, a history record should be created documenting the status change
+**Validates: Requirements 8.2**
+
+### Property 30: History View Completeness
+*For any* set of task completion events, the history view should display all recorded events
+**Validates: Requirements 8.3**
+
+### Property 31: History Entry Information Accuracy
+*For any* history entry, it should contain accurate task name, category, and timestamp information
+**Validates: Requirements 8.4**
+
+### Property 32: Date Range Filtering
+*For any* date range filter applied to history, only events within that range should be displayed
 **Validates: Requirements 8.5**
+
+### Property 33: Category History Filtering
+*For any* category filter applied to history, only events from tasks in that category should be displayed
+**Validates: Requirements 8.6**
+
+### Property 34: Daily Task Pattern Display
+*For any* daily task with multiple completion events, the history should show the completion pattern over time
+**Validates: Requirements 8.7**
+
+### Property 35: History Data Persistence
+*For any* task completion history, the historical data should persist across browser sessions
+**Validates: Requirements 8.8**
