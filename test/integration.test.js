@@ -7,30 +7,36 @@
 const CryptoUtils = require('../js/utils/crypto.js');
 const Category = require('../js/models/Category.js');
 const Task = require('../js/models/Task.js');
+const TaskHistory = require('../js/models/TaskHistory.js');
 const StorageService = require('../js/services/StorageService.js');
 const DailyResetService = require('../js/services/DailyResetService.js');
 const AuthView = require('../js/views/AuthView.js');
 const CategoryView = require('../js/views/CategoryView.js');
 const TaskView = require('../js/views/TaskView.js');
 const SummaryView = require('../js/views/SummaryView.js');
+const HistoryView = require('../js/views/HistoryView.js');
 const AuthController = require('../js/controllers/AuthController.js');
 const CategoryController = require('../js/controllers/CategoryController.js');
 const TaskController = require('../js/controllers/TaskController.js');
+const HistoryController = require('../js/controllers/HistoryController.js');
 const AppController = require('../js/controllers/AppController.js');
 
 // Make classes available globally for the application code
 global.CryptoUtils = CryptoUtils;
 global.Category = Category;
 global.Task = Task;
+global.TaskHistory = TaskHistory;
 global.StorageService = StorageService;
 global.DailyResetService = DailyResetService;
 global.AuthView = AuthView;
 global.CategoryView = CategoryView;
 global.TaskView = TaskView;
 global.SummaryView = SummaryView;
+global.HistoryView = HistoryView;
 global.AuthController = AuthController;
 global.CategoryController = CategoryController;
 global.TaskController = TaskController;
+global.HistoryController = HistoryController;
 global.AppController = AppController;
 
 describe('Application Integration Tests', () => {

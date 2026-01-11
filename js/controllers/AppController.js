@@ -14,7 +14,11 @@ class AppController {
         this.authController = new AuthController(storageService);
         this.categoryController = null;
         this.taskController = null;
+        this.historyController = null;
         this.summaryView = null;
+        
+        // Current view state
+        this.currentView = 'tasks'; // 'tasks' or 'history'
         
         // Bind events
         this.bindEvents();
@@ -52,6 +56,15 @@ class AppController {
         window.addEventListener('focus', () => {
             if (this.isInitialized) {
                 this.handleWindowFocus();
+            }
+        });
+
+        // Navigation events
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'view-tasks-btn') {
+                this.showTasksView();
+            } else if (e.target.id === 'view-history-btn') {
+                this.showHistoryView();
             }
         });
     }
@@ -151,6 +164,7 @@ class AppController {
         // Initialize controllers
         this.categoryController = new CategoryController();
         this.taskController = new TaskController();
+        this.historyController = new HistoryController();
         this.summaryView = new SummaryView();
         
         // Set up cross-controller communication
@@ -161,6 +175,9 @@ class AppController {
         
         // Set up periodic refresh for time-sensitive data
         this.setupPeriodicRefresh();
+        
+        // Show initial view
+        this.showTasksView();
     }
 
     /**
@@ -171,12 +188,23 @@ class AppController {
         this.categoryController.setCategoryChangeCallback(() => {
             this.taskController.refresh();
             this.summaryView.refresh();
+            if (this.currentView === 'history') {
+                this.historyController.refresh();
+            }
         });
         
         // When tasks change, update summary and category stats
         this.taskController.setTaskChangeCallback(() => {
             this.summaryView.refresh();
             this.categoryController.refresh(); // Updates task counts in categories
+            if (this.currentView === 'history') {
+                this.historyController.refresh();
+            }
+        });
+        
+        // Set up history controller navigation
+        this.historyController.setNavigationCallback(() => {
+            this.showTasksView();
         });
     }
 
@@ -187,9 +215,13 @@ class AppController {
         if (!this.isInitialized) return;
         
         try {
-            this.categoryController.refresh();
-            this.taskController.refresh();
-            this.summaryView.refresh();
+            if (this.currentView === 'tasks') {
+                this.categoryController.refresh();
+                this.taskController.refresh();
+                this.summaryView.refresh();
+            } else if (this.currentView === 'history') {
+                this.historyController.refresh();
+            }
         } catch (error) {
             console.error('Error refreshing components:', error);
         }
@@ -219,6 +251,59 @@ class AppController {
     }
 
     /**
+     * Show the tasks view
+     */
+    showTasksView() {
+        if (!this.isInitialized) return;
+        
+        this.currentView = 'tasks';
+        
+        // Update navigation buttons
+        const tasksBtn = document.getElementById('view-tasks-btn');
+        const historyBtn = document.getElementById('view-history-btn');
+        
+        if (tasksBtn && historyBtn) {
+            tasksBtn.classList.add('active');
+            historyBtn.classList.remove('active');
+        }
+        
+        // Show tasks container, hide history
+        const tasksContainer = document.getElementById('tasks-container');
+        if (tasksContainer) {
+            tasksContainer.style.display = 'block';
+        }
+        
+        this.historyController.hide();
+        this.refreshAllComponents();
+    }
+
+    /**
+     * Show the history view
+     */
+    showHistoryView() {
+        if (!this.isInitialized) return;
+        
+        this.currentView = 'history';
+        
+        // Update navigation buttons
+        const tasksBtn = document.getElementById('view-tasks-btn');
+        const historyBtn = document.getElementById('view-history-btn');
+        
+        if (tasksBtn && historyBtn) {
+            tasksBtn.classList.remove('active');
+            historyBtn.classList.add('active');
+        }
+        
+        // Hide tasks container, show history
+        const tasksContainer = document.getElementById('tasks-container');
+        if (tasksContainer) {
+            tasksContainer.style.display = 'none';
+        }
+        
+        this.historyController.show();
+    }
+
+    /**
      * Handle logout
      */
     handleLogout() {
@@ -231,6 +316,7 @@ class AppController {
             // Clear controller references
             this.categoryController = null;
             this.taskController = null;
+            this.historyController = null;
             this.summaryView = null;
             
             console.log('Logout handled successfully');
@@ -375,6 +461,7 @@ class AppController {
         return {
             categories: Category.getAll(),
             tasks: Task.getAll(),
+            history: TaskHistory.getAll(),
             summary: this.summaryView.getSummaryData(),
             status: this.getStatus()
         };

@@ -7,7 +7,8 @@ class StorageService {
             CATEGORIES: 'taskmanager_categories',
             TASKS: 'taskmanager_tasks',
             APP_STATE: 'taskmanager_app_state',
-            COMPLETION_HISTORY: 'taskmanager_completion_history'
+            COMPLETION_HISTORY: 'taskmanager_completion_history',
+            TASK_HISTORY: 'taskmanager_task_history'
         };
         
         this.initializeStorage();
@@ -40,6 +41,11 @@ class StorageService {
             // Initialize completion history if not exists
             if (!localStorage.getItem(this.STORAGE_KEYS.COMPLETION_HISTORY)) {
                 this.saveCompletionHistory({});
+            }
+
+            // Initialize task history if not exists
+            if (!localStorage.getItem(this.STORAGE_KEYS.TASK_HISTORY)) {
+                this.saveTaskHistory([]);
             }
         } catch (error) {
             console.error('Failed to initialize storage:', error);
@@ -168,6 +174,34 @@ class StorageService {
     }
 
     /**
+     * Save task history to localStorage
+     * @param {Array} taskHistory - Array of task history objects
+     */
+    saveTaskHistory(taskHistory) {
+        try {
+            localStorage.setItem(this.STORAGE_KEYS.TASK_HISTORY, JSON.stringify(taskHistory));
+        } catch (error) {
+            console.error('Failed to save task history:', error);
+            this.handleStorageError(error);
+        }
+    }
+
+    /**
+     * Load task history from localStorage
+     * @returns {Array} - Array of task history objects
+     */
+    loadTaskHistory() {
+        try {
+            const data = localStorage.getItem(this.STORAGE_KEYS.TASK_HISTORY);
+            return data ? JSON.parse(data) : [];
+        } catch (error) {
+            console.error('Failed to load task history:', error);
+            this.handleStorageError(error);
+            return [];
+        }
+    }
+
+    /**
      * Clear all stored data
      */
     clearAllData() {
@@ -176,6 +210,7 @@ class StorageService {
             localStorage.removeItem(this.STORAGE_KEYS.TASKS);
             localStorage.removeItem(this.STORAGE_KEYS.APP_STATE);
             localStorage.removeItem(this.STORAGE_KEYS.COMPLETION_HISTORY);
+            localStorage.removeItem(this.STORAGE_KEYS.TASK_HISTORY);
             this.initializeStorage();
         } catch (error) {
             console.error('Failed to clear data:', error);
@@ -228,11 +263,13 @@ class StorageService {
             const tasks = this.loadTasks();
             const appState = this.getAppState();
             const completionHistory = this.getCompletionHistory();
+            const taskHistory = this.loadTaskHistory();
             
             this.saveCategories(categories);
             this.saveTasks(tasks);
             this.saveAppState(appState);
             this.saveCompletionHistory(completionHistory);
+            this.saveTaskHistory(taskHistory);
             
             console.log('Force save completed');
         } catch (error) {
@@ -251,13 +288,15 @@ class StorageService {
             const tasks = localStorage.getItem(this.STORAGE_KEYS.TASKS) || '';
             const appState = localStorage.getItem(this.STORAGE_KEYS.APP_STATE) || '';
             const completionHistory = localStorage.getItem(this.STORAGE_KEYS.COMPLETION_HISTORY) || '';
+            const taskHistory = localStorage.getItem(this.STORAGE_KEYS.TASK_HISTORY) || '';
             
             return {
                 categoriesSize: new Blob([categories]).size,
                 tasksSize: new Blob([tasks]).size,
                 appStateSize: new Blob([appState]).size,
                 completionHistorySize: new Blob([completionHistory]).size,
-                totalSize: new Blob([categories + tasks + appState + completionHistory]).size,
+                taskHistorySize: new Blob([taskHistory]).size,
+                totalSize: new Blob([categories + tasks + appState + completionHistory + taskHistory]).size,
                 isAvailable: this.isStorageAvailable()
             };
         } catch (error) {
@@ -267,6 +306,7 @@ class StorageService {
                 tasksSize: 0,
                 appStateSize: 0,
                 completionHistorySize: 0,
+                taskHistorySize: 0,
                 totalSize: 0,
                 isAvailable: false
             };

@@ -91,8 +91,13 @@ class Task {
      * @returns {Task} - This task instance
      */
     toggle() {
+        const wasCompleted = this.completed;
         this.completed = !this.completed;
         this.completedAt = this.completed ? new Date().toISOString() : null;
+        
+        // Record history entry
+        this.recordHistoryEntry(this.completed ? 'completed' : 'uncompleted');
+        
         return this.save();
     }
 
@@ -104,6 +109,10 @@ class Task {
         if (!this.completed) {
             this.completed = true;
             this.completedAt = new Date().toISOString();
+            
+            // Record history entry
+            this.recordHistoryEntry('completed');
+            
             this.save();
         }
         return this;
@@ -117,9 +126,56 @@ class Task {
         if (this.completed) {
             this.completed = false;
             this.completedAt = null;
+            
+            // Record history entry
+            this.recordHistoryEntry('uncompleted');
+            
             this.save();
         }
         return this;
+    }
+
+    /**
+     * Record a history entry for this task
+     * @param {string} action - The action ('completed' or 'uncompleted')
+     * @private
+     */
+    recordHistoryEntry(action) {
+        try {
+            // Get category information
+            const category = this.getCategory();
+            const categoryName = category ? category.name : 'Unknown Category';
+            
+            // Create history entry using TaskHistory class
+            if (typeof TaskHistory !== 'undefined') {
+                TaskHistory.create(
+                    this.id,
+                    this.categoryId,
+                    this.description,
+                    categoryName,
+                    action
+                );
+            }
+        } catch (error) {
+            console.error('Failed to record history entry:', error);
+            // Don't throw error to avoid breaking task operations
+        }
+    }
+
+    /**
+     * Get the category for this task
+     * @returns {Category|null} - Category instance or null if not found
+     * @private
+     */
+    getCategory() {
+        try {
+            if (typeof Category !== 'undefined') {
+                return Category.findById(this.categoryId);
+            }
+        } catch (error) {
+            console.error('Failed to get category:', error);
+        }
+        return null;
     }
 
     /**
